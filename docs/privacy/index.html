@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Datenschutzerklärung – Mensa Münster</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --text: #1a1d1c;
+      --muted: #5b6360;
+      --accent: #106b5a;
+      --border: #e2e6e4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1211;
+        --surface: #161d1b;
+        --text: #e8ecea;
+        --muted: #a0a9a6;
+        --accent: #4dbfa4;
+        --border: #253230;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    main {
+      max-width: 44rem;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      line-height: 1.25;
+      margin: 0 0 0.25rem;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 2rem 0 0.5rem;
+      color: var(--accent);
+    }
+
+    .updated {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 1.5rem;
+    }
+
+    ul {
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.1em 0.35em;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    footer {
+      max-width: 44rem;
+      margin: 1.5rem auto 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Datenschutzerklärung</h1>
+    <p class="updated">
+      Für die Android-App „Mensa Münster“ (<code>de.valeapps.canteenmuenster</code>) ·
+      Stand: 15. August 2026
+    </p>
+
+    <h2>Kurzfassung</h2>
+    <p>
+      Die App hat kein Benutzerkonto, keine Werbung, kein Tracking und keine
+      Analyse-Werkzeuge. Es werden keine personenbezogenen Daten an den
+      Entwickler übermittelt – der Entwickler betreibt überhaupt keinen
+      Server. Die einzige Netzwerkverbindung geht an die öffentliche API von
+      OpenMensa, um die Speisepläne abzurufen.
+    </p>
+
+    <h2>Verantwortlicher</h2>
+    <p>
+      Valentin Lieberknecht<br />
+      E-Mail: <a href="mailto:valeapps56@gmail.com">valeapps56@gmail.com</a>
+    </p>
+
+    <h2>Daten, die auf dem Gerät bleiben</h2>
+    <p>
+      Die App speichert zwei Einstellungen lokal im App-Speicher deines
+      Geräts. Diese Daten verlassen das Gerät nicht, werden nicht übertragen
+      und nicht ausgewertet:
+    </p>
+    <ul>
+      <li><code>@mensa/price-category</code> – die gewählte Preiskategorie (z.&nbsp;B. Studierende)</li>
+      <li><code>@mensa/theme-preference</code> – die gewählte Darstellung (hell, dunkel oder Systemeinstellung)</li>
+    </ul>
+    <p>
+      Beide werden gelöscht, sobald du die App deinstallierst oder ihre Daten
+      im Android-Systemmenü löschst.
+    </p>
+
+    <h2>Abruf der Speisepläne (OpenMensa)</h2>
+    <p>
+      Zum Anzeigen der Speisepläne ruft die App Daten von
+      <a href="https://openmensa.org" rel="noopener">openmensa.org</a> ab
+      (Basis-URL <code>https://openmensa.org/api/v2</code>). OpenMensa ist ein
+      ehrenamtlich betriebenes, quelloffenes Projekt (AGPLv3), das nicht vom
+      Entwickler dieser App betrieben wird.
+    </p>
+    <p>
+      Bei jedem Abruf wird – wie bei jeder Verbindung im Internet technisch
+      notwendig – deine IP-Adresse an den Server von OpenMensa übertragen,
+      zusammen mit den üblichen HTTP-Angaben deines Geräts (etwa der
+      User-Agent des Systems) und der angefragten Mensa und dem Datum. Die App
+      sendet dabei keine Kennung, kein Konto, keinen API-Schlüssel und keine
+      Geräte-ID – die Anfragen sind für OpenMensa nicht einer Person
+      zuzuordnen.
+    </p>
+    <p>
+      Ob und wie lange OpenMensa diese Verbindungsdaten in Server-Logfiles
+      speichert, ist dem Entwickler nicht bekannt: OpenMensa veröffentlicht
+      derzeit keine eigene Datenschutzerklärung. Fragen dazu lassen sich
+      direkt an <a href="mailto:info@openmensa.org">info@openmensa.org</a>
+      richten.
+    </p>
+    <p>
+      Rechtsgrundlage für diese Übermittlung ist Art. 6 Abs. 1 lit. b DSGVO –
+      ohne den Abruf kann die App ihren einzigen Zweck, die Anzeige der
+      Speisepläne, nicht erfüllen.
+    </p>
+
+    <h2>Was die App <em>nicht</em> tut</h2>
+    <ul>
+      <li>Keine Registrierung, kein Login, kein Nutzerkonto</li>
+      <li>Keine Werbung und keine Werbe-IDs</li>
+      <li>Keine Analyse-, Absturz- oder Tracking-SDKs</li>
+      <li>Keine Weitergabe oder kein Verkauf von Daten an Dritte</li>
+      <li>Keine Berechtigungen für Standort, Kamera, Kontakte oder Mikrofon</li>
+    </ul>
+
+    <h2>Berechtigungen</h2>
+    <p>
+      Genutzt wird ausschließlich der Internetzugriff
+      (<code>android.permission.INTERNET</code>), um die Speisepläne zu laden.
+      Zusätzlich führt das eingesetzte Framework (React Native / Expo) die
+      Berechtigung <code>android.permission.VIBRATE</code> auf, die von der App
+      nicht verwendet wird. Weitere Berechtigungen fordert die App nicht an;
+      insbesondere kein Zugriff auf Standort, Kamera, Kontakte, Mikrofon oder
+      den Gerätespeicher.
+    </p>
+
+    <h2>Kinder</h2>
+    <p>
+      Die App richtet sich nicht gezielt an Kinder und erhebt wissentlich
+      keine Daten von Kindern.
+    </p>
+
+    <h2>Deine Rechte</h2>
+    <p>
+      Da der Entwickler keine personenbezogenen Daten erhebt, speichert oder
+      verarbeitet, liegen keine Daten vor, über die Auskunft erteilt oder die
+      berichtigt bzw. gelöscht werden könnten (Art. 15–20 DSGVO). Für die im
+      Rahmen des Speiseplan-Abrufs bei OpenMensa anfallenden Verbindungsdaten
+      ist OpenMensa die verantwortliche Stelle. Unabhängig davon steht dir ein
+      Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu (Art. 77
+      DSGVO).
+    </p>
+
+    <h2>Änderungen</h2>
+    <p>
+      Bei Änderungen an der App wird diese Erklärung angepasst. Maßgeblich ist
+      die jeweils hier veröffentlichte Fassung mit dem oben genannten Stand.
+    </p>
+  </main>
+  <footer>Mensa Münster · Datenschutzerklärung</footer>
+</body>
+
+</html>
