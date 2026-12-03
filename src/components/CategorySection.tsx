@@ -1,14 +1,17 @@
 import { Text, View } from "react-native";
 
+import type { PriceCategory } from "@/settings/priceCategory";
 import { useTheme } from "@/theme";
 import type { MealGroup } from "@/utils/menu";
 import { MealCard } from "./MealCard";
 
 interface CategorySectionProps {
   group: MealGroup;
+  /** Canteen-specific wording for the price tiers, if it has any. */
+  priceLabels?: Partial<Record<PriceCategory, string>>;
 }
 
-export function CategorySection({ group }: CategorySectionProps) {
+export function CategorySection({ group, priceLabels }: CategorySectionProps) {
   const { colors, spacing, fontSize } = useTheme();
   return (
     <View style={{ marginBottom: 20 }}>
@@ -26,7 +29,7 @@ export function CategorySection({ group }: CategorySectionProps) {
         {group.category}
       </Text>
       {group.meals.map((meal) => (
-        <MealCard key={meal.id} meal={meal} />
+        <MealCard key={meal.id} meal={meal} priceLabels={priceLabels} />
       ))}
     </View>
   );

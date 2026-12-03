@@ -7,21 +7,24 @@ import {
   type ReactNode,
 } from "react";
 
-import type { OpenMensaPrices } from "@/services/openmensa";
+import type { Prices } from "@/services/types";
 
 /**
- * Which price the user wants to see. OpenMensa exposes four tiers, but the
- * Münster canteens only fill in `students` and `employees` (the `others`/
- * `pupils` tiers come back as null), so we surface just two choices and map
- * "Gäste" onto the populated `employees` price.
+ * Which price the user wants to see. `Prices` has four tiers, but the Münster
+ * canteens only fill in `students` and `employees` (the `others`/`pupils` tiers
+ * come back as null), so we surface just two choices and map "Gäste" onto the
+ * populated `employees` price.
+ *
+ * Canteens that don't sell to students reuse the same two slots under their own
+ * wording — see `Canteen.priceLabels`.
  */
 export type PriceCategory = "students" | "guests";
 
 interface PriceCategoryMeta {
   value: PriceCategory;
   label: string;
-  /** The OpenMensa price tier this category reads from. */
-  field: keyof OpenMensaPrices;
+  /** The price tier this category reads from. */
+  field: keyof Prices;
 }
 
 /** Display order, German labels and the underlying API field for each choice. */
@@ -83,15 +86,21 @@ function meta(category: PriceCategory): PriceCategoryMeta {
   return PRICE_CATEGORIES.find((c) => c.value === category)!;
 }
 
-/** Human-readable label for a category, e.g. "students" → "Studierende". */
-export function priceCategoryLabel(category: PriceCategory): string {
-  return meta(category).label;
+/**
+ * Human-readable label for a category, e.g. "students" → "Studierende".
+ * `overrides` lets a canteen rename the tiers (FIEGE: "Fiege" / "Friends").
+ */
+export function priceCategoryLabel(
+  category: PriceCategory,
+  overrides?: Partial<Record<PriceCategory, string>>,
+): string {
+  return overrides?.[category] ?? meta(category).label;
 }
 
-/** Read the price for a category from an OpenMensa price set. */
+/** Read the price for a category from a meal's price set. */
 export function priceFor(
   category: PriceCategory,
-  prices: OpenMensaPrices,
+  prices: Prices,
 ): number | null {
   return prices[meta(category).field];
 }

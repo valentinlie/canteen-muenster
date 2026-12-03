@@ -1,10 +1,11 @@
 import { Text, View } from "react-native";
 
-import type { Meal } from "@/services/openmensa";
+import type { Meal } from "@/services/types";
 import {
   priceCategoryLabel,
   priceFor,
   usePriceCategory,
+  type PriceCategory,
 } from "@/settings/priceCategory";
 import { useTheme } from "@/theme";
 import { cleanMealName, formatPrice } from "@/utils/format";
@@ -13,12 +14,14 @@ import { FoodTagRow } from "./FoodTagBadge";
 
 interface MealCardProps {
   meal: Meal;
+  /** Canteen-specific wording for the price tiers, if it has any. */
+  priceLabels?: Partial<Record<PriceCategory, string>>;
 }
 
-export function MealCard({ meal }: MealCardProps) {
+export function MealCard({ meal, priceLabels }: MealCardProps) {
   const { colors, radius, spacing, fontSize } = useTheme();
   const { category } = usePriceCategory();
-  const { tags, allergens } = parseNotes(meal.notes);
+  const { tags, allergens, additives } = parseNotes(meal.notes);
   const price = priceFor(category, meal.prices);
 
   return (
@@ -77,7 +80,7 @@ export function MealCard({ meal }: MealCardProps) {
                 color: colors.textFaint,
               }}
             >
-              {priceCategoryLabel(category)}
+              {priceCategoryLabel(category, priceLabels)}
             </Text>
           </View>
         )}
@@ -95,6 +98,19 @@ export function MealCard({ meal }: MealCardProps) {
           }}
         >
           Enthält: {allergens.join(", ")}
+        </Text>
+      )}
+
+      {additives.length > 0 && (
+        <Text
+          style={{
+            marginTop: allergens.length > 0 ? spacing.xs : spacing.md,
+            fontSize: fontSize.xs,
+            lineHeight: 20,
+            color: colors.textFaint,
+          }}
+        >
+          Zusatzstoffe: {additives.join(", ")}
         </Text>
       )}
     </View>

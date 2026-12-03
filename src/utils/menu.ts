@@ -1,4 +1,4 @@
-import type { Meal } from "@/services/openmensa";
+import type { Meal } from "@/services/types";
 
 export interface MealGroup {
   category: string;
@@ -7,7 +7,7 @@ export interface MealGroup {
 
 /**
  * Group meals by their `category`, preserving the order in which categories
- * first appear in the API response (which roughly matches the serving line
+ * first appear in the source data (which roughly matches the serving line
  * order). Purely informational "Info" entries are pushed to the bottom.
  */
 export function groupByCategory(meals: Meal[]): MealGroup[] {

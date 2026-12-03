@@ -18,11 +18,17 @@ import { StateView } from "@/components/StateView";
 import { MUENSTER_CANTEENS, servingInfoForDate } from "@/constants/canteens";
 import { useCanteenMenu } from "@/hooks/useCanteenMenu";
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import { useCanteenOrder } from "@/settings/canteenOrder";
+import type { PriceCategory } from "@/settings/priceCategory";
 import { useTheme } from "@/theme";
 import { groupByCategory } from "@/utils/menu";
 
 export function MenuScreen() {
-  const [canteenId, setCanteenId] = useState(MUENSTER_CANTEENS[0].id);
+  const { canteens } = useCanteenOrder();
+  // Until the user taps a chip, show the first canteen of their configured
+  // order — which arrives asynchronously from storage, so it can't seed state.
+  const [pickedId, setPickedId] = useState<number | null>(null);
+  const canteenId = pickedId ?? canteens[0].id;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const canteen = useMemo(
     () => MUENSTER_CANTEENS.find((c) => c.id === canteenId)!,
@@ -30,7 +36,7 @@ export function MenuScreen() {
   );
 
   const { status, errorMessage, days, selectedDate, meals, selectDate, reload } =
-    useCanteenMenu(canteenId);
+    useCanteenMenu(canteen);
 
   const groups = useMemo(() => groupByCategory(meals), [meals]);
 
@@ -81,8 +87,9 @@ export function MenuScreen() {
             >
               {canteen.name}
             </Text>
-            {/* Serving hours for the selected day. Always rendered to
-                keep the header height stable across canteen/day changes. */}
+            {/* Serving hours for the selected day. Always rendered — even
+                blank, for canteens that publish none — to keep the header
+                height stable across canteen/day changes. */}
             <View
               style={{
                 marginTop: 4,
@@ -91,11 +98,13 @@ export function MenuScreen() {
                 gap: 4,
               }}
             >
-              <MaterialCommunityIcons
-                name="clock-outline"
-                size={fontSize.sm}
-                color={colors.onHeaderMuted}
-              />
+              {serving && (
+                <MaterialCommunityIcons
+                  name="clock-outline"
+                  size={fontSize.sm}
+                  color={colors.onHeaderMuted}
+                />
+              )}
               <Text style={{ fontSize: fontSize.sm, color: colors.onHeaderMuted }}>
                 {!serving
                   ? " "
@@ -138,9 +147,9 @@ export function MenuScreen() {
           }}
         >
           <CanteenSelector
-            canteens={MUENSTER_CANTEENS}
+            canteens={canteens}
             selectedId={canteenId}
-            onSelect={setCanteenId}
+            onSelect={setPickedId}
           />
         </View>
 
@@ -160,6 +169,7 @@ export function MenuScreen() {
           status={status}
           errorMessage={errorMessage}
           groups={groups}
+          priceLabels={canteen.priceLabels}
           onRetry={reload}
         />
       </SafeAreaView>
@@ -238,10 +248,17 @@ interface BodyProps {
   status: "loading" | "ready" | "error";
   errorMessage: string | null;
   groups: ReturnType<typeof groupByCategory>;
+  priceLabels?: Partial<Record<PriceCategory, string>>;
   onRetry: () => void;
 }
 
-function Body({ status, errorMessage, groups, onRetry }: BodyProps) {
+function Body({
+  status,
+  errorMessage,
+  groups,
+  priceLabels,
+  onRetry,
+}: BodyProps) {
   if (status === "loading") {
     return <StateView kind="loading" title="Speiseplan wird geladen …" />;
   }
@@ -271,7 +288,9 @@ function Body({ status, errorMessage, groups, onRetry }: BodyProps) {
     <FlatList
       data={groups}
       keyExtractor={(group) => group.category}
-      renderItem={({ item }) => <CategorySection group={item} />}
+      renderItem={({ item }) => (
+        <CategorySection group={item} priceLabels={priceLabels} />
+      )}
       contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
       showsVerticalScrollIndicator={false}
     />

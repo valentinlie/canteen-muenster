@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useCanteenOrder } from "@/settings/canteenOrder";
 import {
   PRICE_CATEGORIES,
   usePriceCategory,
@@ -59,6 +60,7 @@ const PRICE_OPTIONS: {
 export function SettingsScreen({ onClose }: { onClose: () => void }) {
   const { pref, setPref, colors, radius, spacing, fontSize } = useTheme();
   const { category, setCategory } = usePriceCategory();
+  const { canteens, moveUp, moveDown, reset, isCustom } = useCanteenOrder();
   const iconColor = colors.primary;
 
   const sectionLabel = {
@@ -215,6 +217,86 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
 
         <Text
           style={{
+            ...sectionLabel,
+            marginBottom: spacing.xs,
+            marginTop: spacing.xxl,
+          }}
+        >
+          Reihenfolge der Mensen
+        </Text>
+        <Text
+          style={{
+            marginBottom: 10,
+            paddingHorizontal: spacing.xs,
+            fontSize: fontSize.xs,
+            color: colors.textFaint,
+          }}
+        >
+          Bestimmt die Reihenfolge der Auswahl-Chips. Die erste Mensa wird beim
+          Start angezeigt.
+        </Text>
+
+        <View style={card}>
+          {canteens.map((canteen, index) => (
+            <View key={canteen.id} style={row(index)}>
+              <Text
+                style={{
+                  width: 20,
+                  textAlign: "center",
+                  fontSize: fontSize.sm,
+                  fontWeight: "700",
+                  color: colors.textFaint,
+                }}
+              >
+                {index + 1}
+              </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 15, fontWeight: "600", color: colors.text }}>
+                  {canteen.name}
+                </Text>
+                {canteen.address && (
+                  <Text style={{ fontSize: fontSize.xs, color: colors.textFaint }}>
+                    {canteen.address}
+                  </Text>
+                )}
+              </View>
+              <MoveButton
+                icon="chevron-up"
+                label={`${canteen.name} nach oben`}
+                disabled={index === 0}
+                onPress={() => moveUp(index)}
+              />
+              <MoveButton
+                icon="chevron-down"
+                label={`${canteen.name} nach unten`}
+                disabled={index === canteens.length - 1}
+                onPress={() => moveDown(index)}
+              />
+            </View>
+          ))}
+
+          {isCustom && (
+            <Pressable
+              onPress={reset}
+              style={({ pressed }) => ({
+                ...row(canteens.length),
+                opacity: pressed ? 0.7 : 1,
+              })}
+            >
+              <MaterialCommunityIcons
+                name="restore"
+                size={22}
+                color={iconColor}
+              />
+              <Text style={{ fontSize: 15, fontWeight: "600", color: colors.text }}>
+                Standardreihenfolge wiederherstellen
+              </Text>
+            </Pressable>
+          )}
+        </View>
+
+        <Text
+          style={{
             marginTop: spacing.xxl,
             paddingHorizontal: spacing.xs,
             textAlign: "center",
@@ -223,10 +305,51 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
             color: colors.textFaint,
           }}
         >
-          Mensa Münster{"\n"}Speiseplandaten von OpenMensa · ohne Werbung,
-          ohne Tracking
+          Mensa Münster{"\n"}Speiseplandaten von OpenMensa und my.fiege.com ·
+          ohne Werbung, ohne Tracking
         </Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Small circular arrow button used by the canteen-order rows. */
+function MoveButton({
+  icon,
+  label,
+  disabled,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const { colors, radius, spacing } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={4}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => ({
+        height: 34,
+        width: 34,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: radius.pill,
+        marginLeft: -spacing.xs,
+        backgroundColor: colors.surfaceInset,
+        opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
+      })}
+    >
+      <MaterialCommunityIcons
+        name={icon}
+        size={22}
+        color={disabled ? colors.textFaint : colors.primary}
+      />
+    </Pressable>
   );
 }

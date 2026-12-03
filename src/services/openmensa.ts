@@ -1,5 +1,6 @@
 /**
- * Thin client for the OpenMensa API v2.
+ * Thin client for the OpenMensa API v2 — the source behind the Studierendenwerk
+ * canteens.
  *
  * Docs: https://docs.openmensa.org/api/v2/
  * Base: https://openmensa.org/api/v2
@@ -9,40 +10,9 @@
  *   - GET /canteens/{id}/days/{date}/meals → the meals for one day
  */
 
+import { MenuError, type Day, type Meal } from "./types";
+
 const BASE_URL = "https://openmensa.org/api/v2";
-
-/** Price tiers as returned by the API. We only surface `students` in the UI. */
-export interface OpenMensaPrices {
-  students: number | null;
-  employees: number | null;
-  pupils: number | null;
-  others: number | null;
-}
-
-export interface Meal {
-  id: number;
-  name: string;
-  category: string;
-  prices: OpenMensaPrices;
-  /** Free-form notes: allergens, additives, diet keywords, eco info. */
-  notes: string[];
-}
-
-export interface Day {
-  date: string; // ISO date, e.g. "2026-06-05"
-  closed: boolean;
-}
-
-/** Raised for any non-2xx response so the UI can show a clean error state. */
-export class OpenMensaError extends Error {
-  constructor(
-    message: string,
-    readonly status?: number,
-  ) {
-    super(message);
-    this.name = "OpenMensaError";
-  }
-}
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
@@ -52,14 +22,14 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
       signal,
     });
   } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") throw err;
-    throw new OpenMensaError(
+    if (err instanceof Error && err.name === "AbortError") throw err;
+    throw new MenuError(
       "Keine Verbindung zur Mensa. Bitte Internetverbindung prüfen.",
     );
   }
 
   if (!response.ok) {
-    throw new OpenMensaError(
+    throw new MenuError(
       `OpenMensa antwortete mit Status ${response.status}.`,
       response.status,
     );
@@ -96,7 +66,7 @@ export async function fetchMeals(
       signal,
     );
   } catch (err) {
-    if (err instanceof OpenMensaError && err.status === 404) return [];
+    if (err instanceof MenuError && err.status === 404) return [];
     throw err;
   }
 }

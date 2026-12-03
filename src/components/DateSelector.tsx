@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import type { Day } from "@/services/openmensa";
+import type { Day } from "@/services/types";
 import { useTheme } from "@/theme";
 import { shortDateLabel, todayISO } from "@/utils/format";
 

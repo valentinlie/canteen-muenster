@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  fetchDays,
-  fetchMeals,
-  OpenMensaError,
-  type Day,
-  type Meal,
-} from "@/services/openmensa";
+import type { Canteen } from "@/constants/canteens";
+import { fetchFiegeDays, fetchFiegeMeals } from "@/services/fiege";
+import { fetchDays, fetchMeals } from "@/services/openmensa";
+import { MenuError, type Day, type Meal } from "@/services/types";
 import { todayISO } from "@/utils/format";
 
 type Status = "loading" | "ready" | "error";
@@ -31,12 +28,28 @@ function pickDefaultDate(days: Day[]): string | null {
   return open.find((d) => d.date >= today)?.date ?? open[0].date;
 }
 
+function loadDays(canteen: Canteen, signal: AbortSignal): Promise<Day[]> {
+  return canteen.source === "fiege"
+    ? fetchFiegeDays(signal)
+    : fetchDays(canteen.id, signal);
+}
+
+function loadMeals(
+  canteen: Canteen,
+  date: string,
+  signal: AbortSignal,
+): Promise<Meal[]> {
+  return canteen.source === "fiege"
+    ? fetchFiegeMeals(date, signal)
+    : fetchMeals(canteen.id, date, signal);
+}
+
 /**
  * Loads the serving days for a canteen and the meals for the selected day.
  * Re-fetches whenever the canteen or selected date changes, and exposes a
  * manual `reload` for the error state's retry button.
  */
-export function useCanteenMenu(canteenId: number): CanteenMenuState {
+export function useCanteenMenu(canteen: Canteen): CanteenMenuState {
   const [status, setStatus] = useState<Status>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [days, setDays] = useState<Day[]>([]);
@@ -56,7 +69,7 @@ export function useCanteenMenu(canteenId: number): CanteenMenuState {
     setDays([]);
     setSelectedDate(null);
 
-    fetchDays(canteenId, controller.signal)
+    loadDays(canteen, controller.signal)
       .then((fetchedDays) => {
         setDays(fetchedDays);
         setSelectedDate(pickDefaultDate(fetchedDays));
@@ -66,13 +79,11 @@ export function useCanteenMenu(canteenId: number): CanteenMenuState {
       .catch((err) => {
         if (controller.signal.aborted) return;
         setStatus("error");
-        setErrorMessage(
-          err instanceof OpenMensaError ? err.message : GENERIC_ERROR,
-        );
+        setErrorMessage(err instanceof MenuError ? err.message : GENERIC_ERROR);
       });
 
     return () => controller.abort();
-  }, [canteenId, reloadKey]);
+  }, [canteen, reloadKey]);
 
   // Load meals whenever the selected date changes.
   useEffect(() => {
@@ -81,7 +92,7 @@ export function useCanteenMenu(canteenId: number): CanteenMenuState {
     setStatus("loading");
     setErrorMessage(null);
 
-    fetchMeals(canteenId, selectedDate, controller.signal)
+    loadMeals(canteen, selectedDate, controller.signal)
       .then((fetchedMeals) => {
         setMeals(fetchedMeals);
         setStatus("ready");
@@ -89,13 +100,11 @@ export function useCanteenMenu(canteenId: number): CanteenMenuState {
       .catch((err) => {
         if (controller.signal.aborted) return;
         setStatus("error");
-        setErrorMessage(
-          err instanceof OpenMensaError ? err.message : GENERIC_ERROR,
-        );
+        setErrorMessage(err instanceof MenuError ? err.message : GENERIC_ERROR);
       });
 
     return () => controller.abort();
-  }, [canteenId, selectedDate]);
+  }, [canteen, selectedDate]);
 
   return {
     status,
