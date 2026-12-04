@@ -7,7 +7,7 @@
  * a frontend redesign at FIEGE will break it, and the failure mode is a canteen
  * that reports no meals rather than a crash.
  *
- *   GET /myfiege-service-canteen/de-de/menuplans/loadcanteenplanforweek
+ *   GET https://my.dxp.fiege.com/canteen/de-de/menuplans/loadcanteenplanforweek
  *       ?weekNumber={ISO week}&year={ignored, but required}
  *
  * The response holds:
@@ -31,7 +31,8 @@ import {
 } from "./types";
 
 const BASE_URL =
-  "https://my.fiege.com/myfiege-service-canteen/de-de/menuplans";
+  // Moved here from my.fiege.com/myfiege-service-canteen, which now 307-redirects.
+  "https://my.dxp.fiege.com/canteen/de-de/menuplans";
 
 /**
  * A week's plan is ~175 KB and never changes during the day, so keep parsed
@@ -44,7 +45,7 @@ const CACHE_TTL_MS = 60 * 60 * 1000;
 // ---------------------------------------------------------------------------
 
 /** ISO-8601 week number and week-year of a date. */
-function isoWeekOf(date: Date): { week: number; year: number } {
+export function isoWeekOf(date: Date): { week: number; year: number } {
   // Shift to the Thursday of the same ISO week: its calendar year is the
   // ISO week-year, which is what makes the arithmetic below year-safe.
   const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -62,7 +63,7 @@ function isoWeekOf(date: Date): { week: number; year: number } {
 }
 
 /** Monday of a given ISO week, at local midnight. */
-function mondayOfIsoWeek(week: number, year: number): Date {
+export function mondayOfIsoWeek(week: number, year: number): Date {
   const jan4 = new Date(year, 0, 4);
   const monday = new Date(year, 0, 4 - ((jan4.getDay() + 6) % 7));
   monday.setDate(monday.getDate() + (week - 1) * 7);
@@ -243,7 +244,7 @@ function toMeal(category: string, name: string, block: string, key: string): Mea
  * carrying the most recent category forward (in `weeklyView` the second dessert
  * has no heading of its own and inherits the previous one).
  */
-function parseMeals(fragment: string, key: string): Meal[] {
+export function parseMeals(fragment: string, key: string): Meal[] {
   const meals: Meal[] = [];
 
   // Collect headings with their offsets first: a dish's details run from its
@@ -289,7 +290,7 @@ const DAY_ANCHOR_RE = /id=dayAccordions(\w+)/g;
  * dishes, so they never turn into meals — they only ever reach the tail of the
  * last weekday, after its dishes have been read.
  */
-function parseDailyView(html: string, monday: Date): Map<string, Meal[]> {
+export function parseDailyView(html: string, monday: Date): Map<string, Meal[]> {
   const byDate = new Map<string, Meal[]>();
 
   const anchors: { day: string; start: number }[] = [];

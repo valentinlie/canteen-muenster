@@ -22,7 +22,7 @@ pnpm install
 pnpm start        # then press i / a, or scan the QR code with Expo Go
 ```
 
-Other scripts: `pnpm ios`, `pnpm android`, `pnpm web`.
+Other scripts: `pnpm ios`, `pnpm android`, `pnpm web`, `pnpm test` (Jest).
 
 ## Project structure
 

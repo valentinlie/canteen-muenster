@@ -62,6 +62,7 @@ export function StateView({ kind, title, message, onRetry }: StateViewProps) {
       {onRetry && (
         <Pressable
           onPress={onRetry}
+          accessibilityRole="button"
           style={({ pressed }) => ({
             marginTop: 20,
             borderRadius: radius.pill,

@@ -108,6 +108,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
         <Pressable
           onPress={onClose}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Zurück"
           style={({ pressed }) => ({
             height: 40,
             width: 40,
@@ -140,6 +142,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
               <Pressable
                 key={option.value}
                 onPress={() => setPref(option.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
                 style={({ pressed }) => ({
                   ...row(index),
                   opacity: pressed ? 0.7 : 1,
@@ -183,6 +187,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
               <Pressable
                 key={option.value}
                 onPress={() => setCategory(option.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
                 style={({ pressed }) => ({
                   ...row(index),
                   opacity: pressed ? 0.7 : 1,
@@ -278,6 +284,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
           {isCustom && (
             <Pressable
               onPress={reset}
+              accessibilityRole="button"
               style={({ pressed }) => ({
                 ...row(canteens.length),
                 opacity: pressed ? 0.7 : 1,

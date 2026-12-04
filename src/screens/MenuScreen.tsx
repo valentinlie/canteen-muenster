@@ -21,6 +21,7 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { useCanteenOrder } from "@/settings/canteenOrder";
 import type { PriceCategory } from "@/settings/priceCategory";
 import { useTheme } from "@/theme";
+import { friendlyDateLabel } from "@/utils/format";
 import { groupByCategory } from "@/utils/menu";
 
 export function MenuScreen() {
@@ -169,6 +170,7 @@ export function MenuScreen() {
           status={status}
           errorMessage={errorMessage}
           groups={groups}
+          selectedDate={selectedDate}
           priceLabels={canteen.priceLabels}
           onRetry={reload}
         />
@@ -248,6 +250,7 @@ interface BodyProps {
   status: "loading" | "ready" | "error";
   errorMessage: string | null;
   groups: ReturnType<typeof groupByCategory>;
+  selectedDate: string | null;
   priceLabels?: Partial<Record<PriceCategory, string>>;
   onRetry: () => void;
 }
@@ -256,6 +259,7 @@ function Body({
   status,
   errorMessage,
   groups,
+  selectedDate,
   priceLabels,
   onRetry,
 }: BodyProps) {
@@ -275,11 +279,22 @@ function Body({
   }
 
   if (groups.length === 0) {
+    if (!selectedDate) {
+      return (
+        <StateView
+          kind="empty"
+          title="Kein Speiseplan"
+          message="Für diese Mensa ist gerade kein Speiseplan veröffentlicht."
+        />
+      );
+    }
+    const label = friendlyDateLabel(selectedDate);
+    const forDay = /^(Heute|Morgen)$/.test(label) ? label.toLowerCase() : label;
     return (
       <StateView
         kind="empty"
-        title="Heute kein Speiseplan"
-        message="Für diesen Tag liegen keine Gerichte vor. Schau an einem anderen Tag vorbei."
+        title="Kein Speiseplan"
+        message={`Für ${forDay} liegen keine Gerichte vor. Schau an einem anderen Tag vorbei.`}
       />
     );
   }

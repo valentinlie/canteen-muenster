@@ -2,7 +2,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { Day } from "@/services/types";
 import { useTheme } from "@/theme";
-import { shortDateLabel, todayISO } from "@/utils/format";
+import { friendlyDateLabel, shortDateLabel, todayISO } from "@/utils/format";
 
 interface DateSelectorProps {
   days: Day[];
@@ -31,6 +31,9 @@ export function DateSelector({
           <Pressable
             key={day.date}
             onPress={() => onSelect(day.date)}
+            accessibilityRole="button"
+            accessibilityLabel={friendlyDateLabel(day.date)}
+            accessibilityState={{ selected: active }}
             style={{
               minWidth: 52,
               alignItems: "center",

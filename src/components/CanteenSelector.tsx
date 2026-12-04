@@ -27,6 +27,9 @@ export function CanteenSelector({
           <Pressable
             key={canteen.id}
             onPress={() => onSelect(canteen.id)}
+            accessibilityRole="button"
+            accessibilityLabel={canteen.name}
+            accessibilityState={{ selected: active }}
             style={{
               borderRadius: radius.pill,
               paddingHorizontal: spacing.lg,
